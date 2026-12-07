@@ -41,7 +41,7 @@ class ModelDownloaderTest {
     }
 
     @Test fun `catalog has expected structure`() {
-        assertEquals(10, MODEL_CATALOG.size)
+        assertEquals(11, MODEL_CATALOG.size)
         assertTrue(MODEL_CATALOG.any { it.recommended })
         assertTrue(MODEL_CATALOG.all { it.sizeMb > 0 })
         assertTrue(MODEL_CATALOG.all { it.archive.isNotBlank() })
@@ -56,6 +56,11 @@ class ModelDownloaderTest {
         assertEquals(
             "https://github.com/ivkiwi/phone-whisper/releases/download/models-gigaam-v4/gigaam_v4_e2e_rnnt_tokens.txt",
             v4.url(v4.files.last()),
+        )
+        val mv2 = MODEL_CATALOG.first { it.archive == "gigaam-mv2-e2e-rnnt-ru-en" }.hf!!
+        assertEquals(
+            "https://github.com/ivkiwi/phone-whisper/releases/download/models-gigaam-mv2/gigaam_mv2_e2e_rnnt_ru_en_encoder_int8.onnx",
+            mv2.url(mv2.files.first()),
         )
         val v3 = MODEL_CATALOG.first { it.archive == "gigaam-v3-e2e-rnnt-ru" }.hf!!
         assertEquals(

@@ -63,6 +63,15 @@ private val GIGAAM_V4_E2E_RNNT_FILES = listOf(
     HfFile("gigaam_v4_e2e_rnnt_tokens.txt", "tokens.txt", 9_982),
 )
 
+// GigaAM Multilingual v2 (ai-sage/GigaAM-Multilingual-v2, rnnt revision, e2e head), converted the
+// same way. sherpa-onnx can't pass a language tag, so the "ru-en" tag is baked into the encoder.
+private val GIGAAM_MV2_E2E_RNNT_FILES = listOf(
+    HfFile("gigaam_mv2_e2e_rnnt_ru_en_encoder_int8.onnx", "encoder.int8.onnx", 777_685_249),
+    HfFile("gigaam_mv2_e2e_rnnt_ru_en_decoder.onnx", "decoder.onnx", 8_442_691),
+    HfFile("gigaam_mv2_e2e_rnnt_ru_en_joint.onnx", "joiner.onnx", 6_895_147),
+    HfFile("gigaam_mv2_e2e_rnnt_ru_en_tokens.txt", "tokens.txt", 40_401),
+)
+
 val MODEL_CATALOG = listOf(
     Model(
         "Russian (Vosk small, streaming)",
@@ -88,6 +97,17 @@ val MODEL_CATALOG = listOf(
             "ivkiwi/phone-whisper",
             files = GIGAAM_V4_E2E_RNNT_FILES,
             baseUrl = "https://github.com/ivkiwi/phone-whisper/releases/download/models-gigaam-v4",
+        ),
+    ),
+    Model(
+        "Russian + English mixed (GigaAM Multilingual v2 RNN-T)",
+        "gigaam-mv2-e2e-rnnt-ru-en",
+        794,
+        "★★★★★ Offline Russian with English terms (punctuation, large, ~3× slower than v4)",
+        hf = HfSource(
+            "ivkiwi/phone-whisper",
+            files = GIGAAM_MV2_E2E_RNNT_FILES,
+            baseUrl = "https://github.com/ivkiwi/phone-whisper/releases/download/models-gigaam-mv2",
         ),
     ),
     Model(

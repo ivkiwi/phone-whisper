@@ -63,3 +63,5 @@ After that the app updates itself. GitHub Actions builds every push to `main` an
 ## Local models
 
 Besides the upstream list: **GigaAM v4 RNN-T** (Russian + English, punctuation). There is no sherpa-onnx conversion of it on Hugging Face yet, so ours is in the [models-gigaam-v4](https://github.com/ivkiwi/phone-whisper/releases/tag/models-gigaam-v4) release, with the export script.
+
+**GigaAM Multilingual v2 RNN-T** (Russian with English terms, punctuation) is in the [models-gigaam-mv2](https://github.com/ivkiwi/phone-whisper/releases/tag/models-gigaam-mv2) release. The model takes a language tag, which sherpa-onnx can't pass, so the export bakes in `ru-en`. It writes English terms in Latin script more often than v4 ("feature flag", "ClickHouse"). It is also 3× larger (794 MB) and about 3× slower to decode.
