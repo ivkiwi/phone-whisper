@@ -14,6 +14,7 @@ import android.speech.RecognizerIntent
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -106,6 +107,8 @@ class RecognizeActivity : Activity() {
         // It listens as soon as it opens: don't let another app's overlay hide that.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) window.setHideOverlayWindows(true)
         setFinishOnTouchOutside(false)
+        // Leaving the window (screen off included) abandons the recording: don't time out mid-dictation.
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         DictationEngine.attach(this)
         ImeLog.init(this)
         setContentView(buildView())

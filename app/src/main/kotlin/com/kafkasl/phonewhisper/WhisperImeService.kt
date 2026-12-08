@@ -16,6 +16,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
@@ -106,6 +107,11 @@ class WhisperImeService : InputMethodService() {
     private val listener = object : DictationEngine.Listener {
         override fun onStateChanged(state: DictationEngine.State) {
             if (state == DictationEngine.State.IDLE) activeButton = null
+            // The screen timeout would end the input view and cancel a long dictation.
+            window.window?.let {
+                if (state == DictationEngine.State.IDLE) it.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                else it.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
             renderMic(state)
             renderStrip()
         }

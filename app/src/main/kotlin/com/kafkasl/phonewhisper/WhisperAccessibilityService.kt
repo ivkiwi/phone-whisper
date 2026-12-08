@@ -88,6 +88,8 @@ class WhisperAccessibilityService : AccessibilityService() {
 
     private val dictationListener = object : DictationEngine.Listener {
         override fun onStateChanged(state: DictationEngine.State) {
+            // Screen-off cancels the recording, so don't let the timeout turn it off mid-dictation.
+            overlayView?.keepScreenOn = state != DictationEngine.State.IDLE
             when (state) {
                 DictationEngine.State.RECORDING -> {
                     setBusy(false)
