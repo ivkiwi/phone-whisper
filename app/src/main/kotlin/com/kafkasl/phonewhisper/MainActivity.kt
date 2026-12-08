@@ -609,7 +609,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 layoutParams = LinearLayout.LayoutParams(dp(22), dp(22))
             }
-            val title = "${VoiceButtons.colorName(b.color)} — ${if (b.pushToTalk) "hold to talk" else "tap to start / stop"}"
+            val title = "${VoiceButtons.colorName(b.color)} mic"
             buttonsContainer.addView(settingsRow(title, buttonSummary(b), dot) { editButton(i) })
         }
         val size = VoiceButtons.sizePercent(this)
@@ -669,29 +669,23 @@ class MainActivity : AppCompatActivity() {
         return when {
             b.model.isNotBlank() && !isLocalModelInstalled(this, b.model) ->
                 "${LocalTranscriber.displayName(b.model)} is not installed — using automatic: " +
-                    (model?.let { describe(it, b) } ?: "none")
-            model == null && b.pushToTalk -> "No local model installed — download one below"
+                    (model?.let { LocalTranscriber.displayName(it) } ?: "none")
             model == null -> "Cloud transcription"
-            b.model.isBlank() -> "Automatic: ${describe(model, b)}"
-            else -> describe(model, b)
+            b.model.isBlank() -> "Automatic: ${LocalTranscriber.displayName(model)}"
+            else -> LocalTranscriber.displayName(model)
         }
     }
-
-    /** Model name plus how it runs on this button. */
-    private fun describe(model: String, b: VoiceButton): String =
-        if (b.pushToTalk) modelWithMode(model) else LocalTranscriber.displayName(model)
 
     private fun editButton(index: Int) {
         val list = VoiceButtons.load(this).toMutableList()
         val b = list.getOrNull(index) ?: return
-        val actions = mutableListOf("Colour", "Mode", "Model")
+        val actions = mutableListOf("Colour", "Model")
         if (list.size > 1) actions += "Remove"
         android.app.AlertDialog.Builder(this)
             .setTitle("${VoiceButtons.colorName(b.color)} button")
             .setItems(actions.toTypedArray()) { _, which ->
                 when (actions[which]) {
                     "Colour" -> chooseColor(index)
-                    "Mode" -> chooseMode(index)
                     "Model" -> chooseButtonModel(index)
                     "Remove" -> { list.removeAt(index); saveButtons(list) }
                 }
@@ -736,29 +730,11 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun chooseMode(index: Int) {
-        val current = VoiceButtons.load(this).getOrNull(index) ?: return
-        val labels = arrayOf(
-            "Tap to start / stop — any model; text after you stop (live with a streaming model)",
-            "Hold to talk — a streaming model, or an offline model phrase by phrase",
-        )
-        android.app.AlertDialog.Builder(this)
-            .setTitle("Mode")
-            .setSingleChoiceItems(labels, if (current.pushToTalk) 1 else 0) { dialog, which ->
-                updateButton(index) { it.copy(pushToTalk = which == 1) }
-                dialog.dismiss()
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
-
     private fun chooseButtonModel(index: Int) {
         val current = VoiceButtons.load(this).getOrNull(index) ?: return
         val models = LocalTranscriber.availableModels(this)
-            .sortedBy { if (current.pushToTalk && !LocalTranscriber.isStreamingModel(this, it)) 1 else 0 }
-        val auto = if (current.pushToTalk) "Automatic (a streaming model if installed)"
-        else "Automatic (main model, or the cloud if switched on)"
-        val labels = listOf(auto) + models.map { describe(it, current) }
+        val auto = "Automatic (main model, or the cloud if switched on)"
+        val labels = listOf(auto) + models.map { LocalTranscriber.displayName(it) }
         val values = listOf("") + models
         if (models.isEmpty()) toast("Download a model below to choose it for a button")
         android.app.AlertDialog.Builder(this)
@@ -784,11 +760,6 @@ class MainActivity : AppCompatActivity() {
             .setNegativeButton("Cancel", null)
             .show()
     }
-
-    /** "Name — streaming" or "Name — pseudo-streaming (by pauses)". */
-    private fun modelWithMode(name: String): String =
-        LocalTranscriber.displayName(name) +
-            if (LocalTranscriber.isStreamingModel(this, name)) " — streaming" else " — pseudo-streaming (by pauses)"
 
     private fun promptApiKey(prefKey: String, title: String) {
         val input = EditText(this).apply {

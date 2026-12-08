@@ -207,7 +207,7 @@ class VoiceButtonsTest {
     }
 
     @Test fun `new ids do not clash`() {
-        assertEquals("b3", VoiceButtons.newId(VoiceButtons.defaults()))
+        assertEquals("b2", VoiceButtons.newId(VoiceButtons.defaults()))
         assertEquals("b4", VoiceButtons.newId(VoiceButtons.defaults() + VoiceButton("b3", 0, false)))
     }
 }

@@ -51,7 +51,6 @@ object VoiceButtons {
 
     fun defaults(): List<VoiceButton> = listOf(
         VoiceButton("tap", PALETTE[0].second, pushToTalk = false),
-        VoiceButton("ptt", PALETTE[1].second, pushToTalk = true),
     )
 
     private fun prefs(context: Context): SharedPreferences =
@@ -59,7 +58,8 @@ object VoiceButtons {
 
     fun load(context: Context): List<VoiceButton> {
         val raw = prefs(context).getString(PREF, null) ?: return defaults()
-        return parse(raw) ?: defaults()
+        // Push-to-talk buttons are no longer offered; drop ones saved before.
+        return parse(raw)?.filterNot { it.pushToTalk }?.takeIf { it.isNotEmpty() } ?: defaults()
     }
 
     fun save(context: Context, buttons: List<VoiceButton>) {
