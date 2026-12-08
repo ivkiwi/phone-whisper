@@ -22,6 +22,7 @@ import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.radiobutton.MaterialRadioButton
 import androidx.lifecycle.Lifecycle
+import java.io.File
 
 class MainActivity : AppCompatActivity() {
 
@@ -47,6 +48,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var promptContainer: LinearLayout
 
     private val modelRows = mutableMapOf<String, ModelRowViews>()
+    /** Installed model dirs not in [MODEL_CATALOG] (dropped from it, or pushed by hand): listed so they can be deleted. */
+    private var extraModels = emptyList<Model>()
     private val promptRows = mutableMapOf<String, PromptRowViews>()
 
     private data class ModelRowViews(
@@ -165,7 +168,13 @@ class MainActivity : AppCompatActivity() {
         // Local Models section
         modelContainer = vertical(0)
         modelContainer.addView(sectionHeader("Local models"))
-        for (m in MODEL_CATALOG) modelContainer.addView(buildModelRow(m))
+        extraModels = LocalTranscriber.availableModels(this)
+            .filter { name -> MODEL_CATALOG.none { it.archive == name } }
+            .map { name ->
+                val mb = File(filesDir, "models/$name").walk().sumOf { it.length() } / 1_000_000
+                Model(name, name, mb.toInt(), "Not in the list anymore · long-press to delete")
+            }
+        for (m in MODEL_CATALOG + extraModels) modelContainer.addView(buildModelRow(m))
 
         val greedySwitch = MaterialSwitch(this).apply {
             isChecked = prefs().getBoolean("greedy_decoding", false)
@@ -365,6 +374,8 @@ class MainActivity : AppCompatActivity() {
             onModelAction(model)
         }
         
+        row.setOnLongClickListener { confirmDeleteModel(model, row); true }
+
         val textContainer = row.getChildAt(0) as LinearLayout
         textContainer.addView(progress)
         
@@ -416,6 +427,27 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun confirmDeleteModel(model: Model, row: View) {
+        val views = modelRows[model.archive] ?: return
+        if (views.progress.visibility == View.VISIBLE || !ModelDownloader.isInstalled(this, model)) return
+        val inCatalog = MODEL_CATALOG.any { it.archive == model.archive }
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Delete ${model.name}?")
+            .setMessage("Frees ${model.sizeMb} MB. " +
+                if (inCatalog) "You can download it again later." else "It is not in the list anymore, so it can't be downloaded again.")
+            .setPositiveButton("Delete") { _, _ ->
+                // Don't pull the files from under an utterance that may be using this model.
+                if (DictationEngine.state != DictationEngine.State.IDLE) { toast("Dictation in progress, try again after it"); return@setPositiveButton }
+                ModelDownloader.delete(this, model)
+                if (!inCatalog) { modelContainer.removeView(row); modelRows.remove(model.archive) }
+                DictationEngine.reloadModel() // frees it from memory; mics fall back to an installed model
+                refresh()
+                toast("${model.name} deleted")
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
     private fun selectModel(archive: String) {
         prefs().edit().putString("model_name", archive).apply()
         DictationEngine.reloadModel()
@@ -436,7 +468,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun refreshAllCards() = MODEL_CATALOG.forEach { refreshCard(it) }
+    private fun refreshAllCards() = (MODEL_CATALOG + extraModels).forEach { refreshCard(it) }
 
     // --- Prompt Rows ---
 

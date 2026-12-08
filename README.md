@@ -26,7 +26,7 @@ No accessibility service needed: enable **Phone Whisper voice** in Android keybo
   - **✨ Suggestions** — the cleanup LLM proposes what you probably said (uses the Post-Processing provider and key);
   - **🎤 Again** — re-dictate just that word;
   - **Aa** — flip capitalization; **Delete**; **⌨ Type** — jump to your regular keyboard with the word selected.
-- **Live streaming**: with a streaming local model (Vosk) text appears while you speak — the current piece underlined, fixed on each pause. Punctuation keys work mid-dictation: they close the current piece and place the mark, so the next word after `.?!` starts with a capital. Other keys stop dictation first. With cleanup on, the whole phrase is replaced by the cleaned version after you stop.
+- **Live streaming**: with a streaming local model text appears while you speak — the current piece underlined, fixed on each pause. Punctuation keys work mid-dictation: they close the current piece and place the mark, so the next word after `.?!` starts with a capital. Other keys stop dictation first. With cleanup on, the whole phrase is replaced by the cleaned version after you stop.
 - **← →** move by word, **⌫ word** deletes a word, ⌫ and arrows repeat when held.
 - **Slide on the space bar** to move the cursor by characters; a tap types a space.
 - Keyboard key: tap to return to your previous keyboard, hold for the list.
@@ -62,6 +62,6 @@ After that the app updates itself. GitHub Actions builds every push to `main` an
 
 ## Local models
 
-Besides the upstream list: **GigaAM v4 RNN-T** (Russian + English, punctuation). There is no sherpa-onnx conversion of it on Hugging Face yet, so ours is in the [models-gigaam-v4](https://github.com/ivkiwi/phone-whisper/releases/tag/models-gigaam-v4) release, with the export script.
+The list has only the GigaAM models (v3 CTC, v3 RNN-T, v4, Multilingual v2); long-press a downloaded model to delete it. **GigaAM v4 RNN-T** (Russian + English, punctuation). There is no sherpa-onnx conversion of it on Hugging Face yet, so ours is in the [models-gigaam-v4](https://github.com/ivkiwi/phone-whisper/releases/tag/models-gigaam-v4) release, with the export script.
 
 **GigaAM Multilingual v2 RNN-T** (Russian with English terms, punctuation) is in the [models-gigaam-mv2](https://github.com/ivkiwi/phone-whisper/releases/tag/models-gigaam-mv2) release. The model takes a language tag, which sherpa-onnx can't pass, so the export bakes in `ru-en`. It writes English terms in Latin script more often than v4 ("feature flag", "ClickHouse"). It is also 3× larger (794 MB) and about 3× slower to decode.

@@ -33,13 +33,6 @@ data class HfSource(
     fun url(f: HfFile) = "$baseUrl/${f.remote}"
 }
 
-private val VOSK_STREAMING_FILES = listOf(
-    HfFile("am-onnx/encoder.int8.onnx", "encoder.int8.onnx"),
-    HfFile("am-onnx/decoder.int8.onnx", "decoder.int8.onnx"),
-    HfFile("am-onnx/joiner.int8.onnx", "joiner.int8.onnx"),
-    HfFile("lang/tokens.txt", "tokens.txt"),
-)
-
 // GigaAM v3 (Smirnov75/GigaAM-v3-sherpa-onnx). Remote names are remapped to the flat
 // model.onnx / encoder/decoder/joiner + tokens.txt layout our detector expects.
 private val GIGAAM_V3_E2E_CTC_FILES = listOf(
@@ -74,25 +67,11 @@ private val GIGAAM_MV2_E2E_RNNT_FILES = listOf(
 
 val MODEL_CATALOG = listOf(
     Model(
-        "Russian (Vosk small, streaming)",
-        "vosk-model-small-streaming-ru",
-        28,
-        "★★★★ Offline Russian (streaming)",
-        recommended = true,
-        hf = HfSource("alphacep/vosk-model-small-streaming-ru", files = VOSK_STREAMING_FILES),
-    ),
-    Model(
-        "Russian (Vosk large, streaming)",
-        "vosk-model-streaming-ru",
-        72,
-        "★★★★★ Offline Russian (streaming, large)",
-        hf = HfSource("alphacep/vosk-model-streaming-ru", files = VOSK_STREAMING_FILES),
-    ),
-    Model(
         "Russian + English (GigaAM v4 RNN-T)",
         "gigaam-v4-e2e-rnnt-ru-en",
         248,
         "★★★★★ Offline Russian/English (punctuation, most accurate)",
+        recommended = true,
         hf = HfSource(
             "ivkiwi/phone-whisper",
             files = GIGAAM_V4_E2E_RNNT_FILES,
@@ -124,22 +103,6 @@ val MODEL_CATALOG = listOf(
         "★★★★★ Offline Russian (punctuation)",
         hf = HfSource("Smirnov75/GigaAM-v3-sherpa-onnx", files = GIGAAM_V3_E2E_RNNT_FILES),
     ),
-    Model(
-        "Roest Danish Wav2Vec2",
-        "roest-v3-wav2vec2-315m",
-        315,
-        "★★★★★ Offline Danish",
-        recommended = false,
-        url = "https://github.com/ArtificialTruth/phone-whisper/releases/download/v0.4.0/roest-v3-wav2vec2-315m.tar.bz2"
-    ),
-    Model("Parakeet 110M", "sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8",
-        100, "★★★ Best value", recommended = false),
-    Model("Whisper Base", "sherpa-onnx-whisper-base.en",
-        199, "★★★"),
-    Model("Parakeet 0.6B v3 (25 languages, incl. Russian)", "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8",
-        465, "★★★★ Multilingual, punctuation"),
-    Model("Moonshine Tiny", "sherpa-onnx-moonshine-tiny-en-int8",
-        103, "★★☆ Fast"),
 )
 
 sealed class DownloadState {
