@@ -40,4 +40,22 @@
     <string name="popup_cleaning">Чищу текст…</string>
     <string name="popup_hint">Говорите</string>
     <string name="popup_done">Готово</string>
+    <string name="recording_title">Распознать запись</string>
+    <string name="recording_hint">Выбрать аудиофайл до 30 минут. Обработка на телефоне.</string>
+    <string name="recording_progress">Распознаю… %1$d:%2$02d</string>
+    <string name="recording_result">Текст записи</string>
+    <string name="recording_error">Не удалось прочитать запись. Проверь формат и доступ к файлу.</string>
+    <string name="recording_too_long">Выбери запись длительностью до 30 минут.</string>
+    <string name="recording_no_model">Скачай и выбери локальную модель в Phone Whisper.</string>
+    <string name="recording_no_speech">Не удалось распознать речь.</string>
+    <string name="recording_share">Поделиться</string>
+    <string name="recording_copied">Скопировано</string>
+    <string name="recording_api">Локальный API для записей</string>
+    <string name="recording_api_off">Выключен · Разрешить другим приложениям на телефоне распознавать файлы</string>
+    <string name="recording_api_on">Включён · Принимаю записи на этом телефоне</string>
+    <string name="recording_api_failed">Не удалось запустить локальный API. Проверь, свободен ли порт.</string>
+    <string name="recording_enable">Включить</string>
+    <string name="recording_disable">Выключить</string>
+    <string name="recording_copy_token">Скопировать токен</string>
+    <string name="recording_api_help">POST http://127.0.0.1:%1$d/transcribe\nAuthorization: Bearer TOKEN\n\nВ теле запроса передай аудиофайл до 30 минут и 512 МиБ. В ответ придёт текст. Для локального распознавания приложению нужен токен. Храни его в секрете.</string>
 </resources>

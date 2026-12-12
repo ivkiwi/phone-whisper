@@ -10,6 +10,15 @@ Phone Whisper supports two transcription modes.
 
 In local mode, audio is processed on-device using local speech recognition models. Audio does not leave the device.
 
+### Existing recordings
+
+File transcription always uses the selected local model. Cloud transcription and cleanup
+settings do not apply. You can pick a recording or share it to Phone Whisper. The optional
+HTTP API accepts recordings from clients on the same device with your token. It stores
+the upload temporarily in the app's private cache, deletes it when the request finishes,
+and returns the transcript to that client. The client can then use or transmit the text
+according to its own settings.
+
 ### Cloud mode
 
 In cloud mode, recorded audio is sent directly from the device to the configured OpenAI-compatible transcription API to generate text.

@@ -1,6 +1,8 @@
 package com.kafkasl.phonewhisper
 
 import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
@@ -85,6 +87,17 @@ class MainActivity : AppCompatActivity() {
         val updateRow = settingsRow("App updates", "Checking...") { onUpdateTap() }
         updateRowSub = updateRow.findViewWithTag("subtitle")
         root.addView(updateRow)
+
+        root.addView(settingsRow(getString(R.string.recording_title), getString(R.string.recording_hint)) {
+            startActivity(Intent(this, RecordingActivity::class.java))
+        })
+        val apiRow = settingsRow(getString(R.string.recording_api), "") { showRecordingApi() }
+        RecordingService.running.observe(this) { enabled ->
+            apiRow.findViewWithTag<TextView>("subtitle").setText(
+                if (enabled) R.string.recording_api_on else R.string.recording_api_off
+            )
+        }
+        root.addView(apiRow)
 
         // --- Setup Section ---
         root.addView(sectionHeader("Setup"))
@@ -275,6 +288,27 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() { super.onResume(); refresh() }
     override fun onRequestPermissionsResult(c: Int, p: Array<String>, r: IntArray) {
         super.onRequestPermissionsResult(c, p, r); refresh()
+    }
+
+    private fun showRecordingApi() {
+        val enabled = RecordingService.running.value == true
+        val service = Intent(this, RecordingService::class.java)
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.recording_api)
+            .setMessage(getString(R.string.recording_api_help, RecordingService.PORT))
+            .setPositiveButton(if (enabled) R.string.recording_disable else R.string.recording_enable) { _, _ ->
+                if (enabled) stopService(service) else startForegroundService(service)
+            }
+            .setNeutralButton(R.string.recording_copy_token) { _, _ ->
+                val clip = ClipData.newPlainText("Phone Whisper API", RecordingService.token(this))
+                clip.description.extras = android.os.PersistableBundle().apply {
+                    putBoolean("android.content.extra.IS_SENSITIVE", true)
+                }
+                getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
+                toast(getString(R.string.recording_copied))
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     // --- App updates (GitHub release builds) ---

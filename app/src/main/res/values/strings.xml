@@ -40,4 +40,22 @@
     <string name="popup_cleaning">Cleaning up…</string>
     <string name="popup_hint">Speak now</string>
     <string name="popup_done">Done</string>
+    <string name="recording_title">Transcribe recording</string>
+    <string name="recording_hint">Choose an audio file up to 30 minutes. On device only.</string>
+    <string name="recording_progress">Transcribing… %1$d:%2$02d</string>
+    <string name="recording_result">Transcript</string>
+    <string name="recording_error">Cannot read the audio. Check the format and file access.</string>
+    <string name="recording_too_long">Choose a recording up to 30 minutes long.</string>
+    <string name="recording_no_model">Download and select a local model in Phone Whisper.</string>
+    <string name="recording_no_speech">No speech detected.</string>
+    <string name="recording_share">Share</string>
+    <string name="recording_copied">Copied</string>
+    <string name="recording_api">Local recording API</string>
+    <string name="recording_api_off">Off · Allow other apps on this phone to transcribe files</string>
+    <string name="recording_api_on">On · Accepting recordings on this phone</string>
+    <string name="recording_api_failed">Could not start the local API. Check the port.</string>
+    <string name="recording_enable">Enable</string>
+    <string name="recording_disable">Disable</string>
+    <string name="recording_copy_token">Copy token</string>
+    <string name="recording_api_help">POST http://127.0.0.1:%1$d/transcribe\nAuthorization: Bearer TOKEN\n\nSend the audio file as the request body (up to 30 minutes, 512 MiB). Returns plain text. Only apps with the token can request local transcription. Keep the token private.</string>
 </resources>

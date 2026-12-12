@@ -14,6 +14,42 @@ Old way: one hardcoded OpenAI-shaped path. Very limited. Sad.
 
 New way: transcription provider here, cleanup provider there, keys stay yours, models come from the endpoint. Strong architecture. Many people are saying this.
 
+## Transcribe a recording
+
+Download and select a local model. Tap **Transcribe recording** and choose a file, or
+share one audio file from your recorder to Phone Whisper. Copy or share the resulting
+text. No microphone or library-wide file access is required. File transcription always
+runs on the device, even with cloud dictation or cleanup enabled.
+
+Recordings can be up to **30 minutes**. The first audio track is decoded using Android
+codecs (e.g. M4A/AAC, WAV, MP3, Ogg/Opus). Stereo is mixed to mono. The output is one
+transcript without speaker labels. For longer recordings, split the file first.
+
+### Local HTTP API
+
+Open **Local recording API**, enable it and copy the token into your local client's
+secret settings. The listener is off by default and binds only to `127.0.0.1:18761`.
+It stays available when switching apps. Disable it in the same menu when finished.
+After Android stops the service or the phone reboots, enable it again.
+
+Any HTTP client on the same phone can use it. For example, with the token in
+`PHONE_WHISPER_TOKEN` and a file readable by the calling app:
+
+```sh
+curl --fail-with-body --silent --show-error \
+  -H "Authorization: Bearer $PHONE_WHISPER_TOKEN" \
+  -H 'Content-Type: application/octet-stream' -H 'Expect:' \
+  -X POST --upload-file "/path/to/recording.m4a" \
+  http://127.0.0.1:18761/transcribe
+```
+
+Send the raw file bytes with `Content-Length` (up to 512 MiB). Paths, URLs, multipart
+and chunked uploads are unsupported. Wait for the synchronous UTF-8 plain text response.
+Use the HTTP status to distinguish a transcript (200) from an error. Errors include
+400 (unreadable audio or no speech), 401 (missing/invalid token), 409 (busy),
+411 (missing length), 413 (too long or large) and 503 (no working local model).
+The caller controls what happens to the returned text. Keep the token out of prompts and logs.
+
 ## Voice keyboard
 
 No accessibility service needed: enable **Phone Whisper voice** in Android keyboard settings (or from the app's Setup section) and switch to it in any text field. Bank apps that block accessibility services stay happy.

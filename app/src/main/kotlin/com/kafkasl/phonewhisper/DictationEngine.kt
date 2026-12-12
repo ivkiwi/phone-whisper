@@ -7,12 +7,16 @@ import android.content.pm.PackageManager
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import java.io.ByteArrayOutputStream
 import kotlin.concurrent.thread
 import kotlin.math.sqrt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 /**
  * App-wide dictation core shared by the floating-button accessibility service and the
@@ -396,6 +400,28 @@ object DictationEngine {
     }
 
     // --- Transcription ---
+
+    /** Files share the selected local model and the busy state, never the cloud or cleanup path. */
+    internal suspend fun transcribeRecording(context: Context, uri: Uri, progress: (Int) -> Unit = {}): String =
+        withContext(Dispatchers.Main) {
+            attach(context)
+            if (state != State.IDLE) throw RecordingError.Busy()
+            state = State.TRANSCRIBING
+            try {
+                withContext(Dispatchers.IO) {
+                    val name = LocalTranscriber.resolveModelName(ctx()) ?: throw RecordingError.NoModel()
+                    load(name)
+                    while (isLoading(name)) delay(100)
+                    val model = loaded(name) ?: throw RecordingError.NoModel()
+                    val text = decodeRecording(ctx(), uri, model, progress)
+                    if (text.isBlank()) throw RecordingError.NoSpeech()
+                    text
+                }
+            } finally {
+                state = State.IDLE
+                scheduleModelRelease()
+            }
+        }
 
     private fun finishStreaming(gen: Int, session: LocalTranscriber.LiveSession) {
         thread {
